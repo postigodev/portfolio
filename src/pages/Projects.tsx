@@ -14,13 +14,12 @@ const Projects = () => {
     <Layout>
       <div className="max-w-4xl">
         <section>
-          <p className="section-label">Systems</p>
+          <p className="section-label">Work</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-foreground sm:text-4xl">
-            Selected systems, documented as architecture work.
+            Selected engineering work.
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-            Dossiers for systems I designed and built: what broke, how the system is shaped,
-            and what changed operationally.
+            Backend and product contributions, local tools and team prototypes, with public artifacts and explicit ownership.
           </p>
           <div className="mt-7">
             {systems.map((system) => (
@@ -44,7 +43,7 @@ const Projects = () => {
             </a>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Selected experiments and systems work.
+            External contributions and investigations. Status descriptions reflect the August 2026 evidence snapshot.
           </p>
 
           {isLoading && (

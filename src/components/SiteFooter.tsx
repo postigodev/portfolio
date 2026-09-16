@@ -5,7 +5,7 @@ const SiteFooter = () => (
     <div className="container flex flex-col gap-2 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
       <p>© {new Date().getFullYear()} {profile.name}</p>
       <p className="font-mono text-[11px] uppercase tracking-[0.24em]">
-        Built for systems, not slides
+        Backend, product and real workflows
       </p>
     </div>
   </footer>

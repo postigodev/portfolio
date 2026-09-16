@@ -4,7 +4,7 @@ import type { System } from "@/content/systems";
 import { normalizeText } from "@/lib/utils";
 
 const SystemCard = ({ system }: { system: System }) => {
-  const visibleStack = system.displayStack ?? system.stack.slice(0, 6);
+  const visibleStack = system.stack.slice(0, 6);
 
   return (
     <article className="group relative border-t border-border/70 py-7 transition-colors hover:border-foreground/24 md:py-8">
@@ -32,20 +32,20 @@ const SystemCard = ({ system }: { system: System }) => {
 
         <div className="mt-5 grid gap-5 md:grid-cols-[0.82fr_1.12fr_1.18fr]">
           <div className="text-muted-foreground/78">
-            <p className="stat-kicker">Problem</p>
+            <p className="stat-kicker">Context</p>
             <p className="mt-2 text-xs leading-6 transition-colors group-hover:text-foreground/72">
               {normalizeText(system.problem)}
             </p>
           </div>
           <div>
-            <p className="stat-kicker">System</p>
+            <p className="stat-kicker">Contribution</p>
             <p className="mt-2 text-sm leading-7 text-foreground/86">
               {normalizeText(system.system)}
             </p>
           </div>
           <div className="border-l border-goat/30 pl-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-goat/85">
-              Impact
+              Scope
             </p>
             <p className="mt-2 text-sm font-medium leading-7 text-foreground">
               {normalizeText(system.impact)}

@@ -12,7 +12,7 @@ const skillSections = [
   { label: "Backend", items: profile.skills.backend },
   { label: "Data & Storage", items: profile.skills.data },
   { label: "Infrastructure", items: profile.skills.infrastructure },
-  { label: "APIs & Systems", items: profile.skills.apis },
+  { label: "APIs & Integrations", items: profile.skills.apis },
   { label: "Frontend", items: profile.skills.frontend },
   { label: "Tools", items: profile.skills.tools },
 ];
@@ -61,9 +61,7 @@ const Resume = () => (
           <p className="text-sm text-muted-foreground">
             {profile.education.degree} | {profile.education.graduation}
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Coursework: {profile.education.coursework.join(", ")}
-          </p>
+
         </div>
       </section>
 

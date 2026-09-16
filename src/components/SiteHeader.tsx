@@ -3,7 +3,7 @@ import { profile } from "@/content/profile";
 
 const navItems = [
   { label: "Home", path: "/" },
-  { label: "Systems", path: "/projects" },
+  { label: "Work", path: "/projects" },
   { label: "Resume", path: "/resume" },
 ];
 

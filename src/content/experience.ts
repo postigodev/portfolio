@@ -1,59 +1,85 @@
-export interface Experience {
-  id: string;
-  company: string;
-  role: string;
-  period: string;
-  bullets: string[];
-  featured: boolean;
-}
-
-export const experience: Experience[] = [
+// Public copy derived from docs/career-2; evidence snapshot August 12-13, 2026.
+export const experience = [
   {
-    id: "streetstashed",
-    company: "StreetStashed",
-    role: "Software Engineer Intern",
-    period: "Jan 2026 - Mar 2026",
-    bullets: [
-      "Restored production stability in a **production Next.js marketplace** by diagnosing routing architecture failures affecting client-side navigation",
-      "Resolved build and configuration issues blocking application startup and development workflows",
-      "Improved system reliability by aligning routing behavior with application state across distributed components",
+    "id": "preppie_2026",
+    "company": "Preppie",
+    "role": "Startup Software Engineer / Backend & Integration",
+    "period": "2026-05 - 2026-06",
+    "bullets": [
+      "Backend/product work across cart lifecycle, capture/import, recipe discovery, meal-plan validation and related shared contracts.",
+      "Hardened PostgreSQL/Supabase application-owned schema contracts, RLS/grants, constraints and FK/index hygiene.",
+      "Added repository verification, trunk safeguards, environment isolation, fail-closed readiness and migration/release gates.",
+      "Added a guarded logical database-recovery path, twice-daily restore configuration, restore rehearsal tooling and runbooks.",
+      "Collaborative product team at Knox College Startup Term; my scope was backend, integrations and release reliability."
     ],
-    featured: true,
+    "featured": true
   },
   {
-    id: "coaktiva-ai",
-    company: "Coaktiva S.A.",
-    role: "Software Engineer (Automation & AI Integration)",
-    period: "Jun 2025 - Sep 2025",
-    bullets: [
-      "Designed and deployed a **stateful backend system** integrating WhatsApp Cloud API, OpenAI, and n8n, reducing manual workload by **~30-40%**",
-      "Architected **event-driven services** handling hundreds of daily interactions with session-based state and dynamic request routing",
-      "Consolidated fragmented messaging, validation, and approval processes into a **unified operational system**",
+    "id": "coaktiva_automation_2025",
+    "company": "Coaktiva S.A.",
+    "role": "Software Engineer — Automation & AI Integration",
+    "period": "2025-06 - 2025-09",
+    "bullets": [
+      "Built stateful automation integrating WhatsApp, OpenAI, Google services and n8n for customer-operations workflows.",
+      "Kept document validation and operator handoff paths explicitly human-reviewable rather than fully autonomous.",
+      "The public repository is a sanitized reference implementation, not the original employer system."
     ],
-    featured: true,
+    "featured": true
   },
   {
-    id: "coaktiva",
-    company: "Coaktiva S.A.",
-    role: "Software Engineer",
-    period: "May 2023 - Sep 2023",
-    bullets: [
-      "Replaced manual data and infrastructure workflows by designing backend services, ingestion pipelines, and virtualized infrastructure",
-      "Processed and migrated large-scale datasets (**40k+ rows**) from unstructured Excel sources into MongoDB through automated pipelines",
-      "Deployed **virtualized server infrastructure** using OVH and Proxmox, improving performance by **~2x** and increasing reliability",
+    "id": "streetstashed_2026",
+    "company": "StreetStashed",
+    "role": "Software Engineer Intern",
+    "period": "2026-01 - 2026-03",
+    "bullets": [
+      "Diagnosed Next.js/Tailwind/configuration failures and proposed focused fixes through PRs.",
+      "Traced Marketplace navigation behavior to an intercepting route under a parallel-route modal boundary.",
+      "These proposals were open/unmerged at the August 12, 2026 audit; they are not presented as deployed fixes."
     ],
-    featured: true,
+    "featured": true
   },
   {
-    id: "cimax",
-    company: "Cimax",
-    role: "Software Engineer (Full-Stack, Contract)",
-    period: "May 2023 - Sep 2023",
-    bullets: [
-      "Built a full-stack MERN system supporting scheduling and billing operations for **50+ doctors**",
-      "Designed MongoDB data models representing patient, procedure, and workflow relationships with dynamic querying",
-      "Replaced manual coordination workflows with a production system handling **~30 daily patient interactions**",
+    "id": "cimax_contract_2023",
+    "company": "Cimax",
+    "role": "Full-Stack Developer — Contract",
+    "period": "2023-03 - 2023-06",
+    "bullets": [
+      "Built the 2023 MERN operations application, including MongoDB schemas, validation, queries and order/scheduling/billing workflows."
     ],
-    featured: true,
+    "featured": true
   },
+  {
+    "id": "coaktiva_growth_2026",
+    "company": "Coaktiva S.A.",
+    "role": "Growth Systems & Automation Lead",
+    "period": "2026-06 - ongoing as of Aug 12, 2026",
+    "bullets": [
+      "Builds and operates lead-intake, qualification, reporting, WhatsApp acquisition and internal handoff workflows.",
+      "Role recorded as active on August 12, 2026."
+    ],
+    "featured": false
+  },
+  {
+    "id": "coaktiva_systems_2023",
+    "company": "Coaktiva S.A.",
+    "role": "Software Engineer / IT Systems",
+    "period": "2023-05 - 2023-09",
+    "bullets": [
+      "Built recurring ingestion/cleanup flows from inconsistent Excel data into MongoDB and documented operator workflows.",
+      "Worked on Linux/OVH/Proxmox infrastructure and recovery/operator documentation."
+    ],
+    "featured": false
+  },
+  {
+    "id": "facs_research_2026",
+    "company": "Knox College",
+    "role": "Research Assistant — Facial Expression Coding",
+    "period": "2026-02 - 2026-05",
+    "bullets": [
+      "Standardized behavioral observations from experimental video using defined FACS-style coding rules."
+    ],
+    "featured": false
+  }
 ];
+
+export type Experience = typeof experience[number];

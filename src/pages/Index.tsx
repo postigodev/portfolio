@@ -16,17 +16,17 @@ const proofItems = [
   {
     title: "Stateful workflows",
     detail:
-      "Planning systems, auth-backed resources, and operational flows that keep user intent separate from execution.",
+      "APIs, data models and explicit lifecycle boundaries for product and operator workflows.",
   },
   {
-    title: "Production debugging",
+    title: "Reliability in practice",
     detail:
-      "Routing, configuration, and reliability work under live constraints rather than isolated toy builds.",
+      "Database recovery, release readiness and focused diagnosis of configuration and navigation failures.",
   },
   {
-    title: "Automation replacing ops",
+    title: "Automation and integrations",
     detail:
-      "Systems aimed at removing manual coordination, brittle spreadsheets, and fragmented operator processes.",
+      "WhatsApp workflows, provider fallbacks and human review at consequential steps.",
   },
 ];
 
@@ -36,7 +36,7 @@ const Index = () => {
   const introParts = normalizeText(profile.intro).split("\n");
   const { activeTitle, isVisible } = useReadingSections([
     { id: "home-hero-title", title: profile.name },
-    { id: "home-systems-label", title: "Selected systems" },
+    { id: "home-systems-label", title: "Selected work" },
     { id: "home-experience-label", title: "Experience" },
     { id: "home-open-source-label", title: "Open source" },
   ]);
@@ -47,7 +47,7 @@ const Index = () => {
 
       <article className="mx-auto max-w-4xl space-y-14 pb-8 md:space-y-16">
         <section className="space-y-6">
-          <p className="section-label">Systems engineer / production thinking</p>
+          <p className="section-label">Software Engineer / backend + product</p>
           <h1
             id="home-hero-title"
             className="max-w-4xl text-5xl font-semibold tracking-[-0.07em] text-foreground sm:text-6xl lg:text-7xl"
@@ -55,7 +55,7 @@ const Index = () => {
             {profile.name}
           </h1>
           <p className="max-w-3xl text-lg leading-8 text-foreground/88 sm:text-xl">
-            Backend systems designed for real-world constraints and failure.
+            Software for real workflows.
           </p>
 
           <div className="space-y-3 text-[15px] leading-8 text-muted-foreground">
@@ -101,16 +101,16 @@ const Index = () => {
 
         <section className="space-y-4 border-t border-border/70 pt-6">
           <p id="home-systems-label" className="section-label">
-            Selected systems
+            Selected work
           </p>
           <h2
             className="max-w-3xl text-3xl font-semibold tracking-[-0.05em] text-foreground sm:text-4xl"
           >
-            Systems built around architecture, decisions, and operational tradeoffs.
+            Backend, automation and product engineering.
           </h2>
 
           <div className="pt-1">
-            {systems.map((system) => (
+            {systems.filter((system) => system.featured).map((system) => (
               <SystemCard key={system.id} system={system} />
             ))}
           </div>
@@ -121,7 +121,7 @@ const Index = () => {
             Experience
           </p>
           <h2 className="text-3xl font-semibold tracking-[-0.05em] text-foreground">
-            Roles shaped by debugging, infrastructure, and system behavior.
+            Experience across product teams and operational workflows.
           </h2>
 
           <div className="space-y-7">
@@ -137,7 +137,7 @@ const Index = () => {
               Open source
             </p>
             <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
-              Supporting experiments and public systems work.
+              External contributions, diagnosis and maintainer collaboration.
             </h2>
           </div>
 

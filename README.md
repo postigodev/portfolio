@@ -1,85 +1,34 @@
-# portfolio
+# Piero Postigo Rocchetti - Portfolio
 
-Minimal portfolio focused on backend systems, automation, and real-world operational impact.
+Software Engineer focused on backend and product engineering, workflow automation, integrations and applied AI.
 
--> https://postigo.sh
+[Portfolio](https://postigo.sh)
 
-## Overview
+## Content
 
-This portfolio showcases systems I have designed and built across:
+Home highlights Preppie, Coaktiva automation, Cimax modernization, Koba and DM2Text. Work includes supporting desktop, browser, media and team hackathon projects. Resume contains experience, education, skills and an updated downloadable PDF.
 
-- backend architecture
-- automation workflows
-- production debugging
-- AI-integrated systems
+- `src/content/profile.ts`: identity, positioning and skills.
+- `src/content/experience.ts`: dated roles and contribution boundaries.
+- `src/content/systems.ts`: work catalog, public artifacts and evidence references.
+- `src/content/projects.ts`: compatibility projection of the work catalog.
+- `src/content/open-source.ts`: curated external contributions, including investigation versus maintainer-authored fixes.
+- `docs/CONTENT.md`: publication rules and evidence mapping.
 
-The focus is not on UI or isolated features, but on how systems behave under real-world constraints.
+Copy follows the local `docs/career-2/` evidence, positioning and editorial policy from August 12-13, 2026. Both career source folders are gitignored. Public content is committed independently, with no build-time dependency on those folders. The snapshot is not live deployment or PR-status verification. Internal impact estimates and unsupported identity claims are omitted.
 
-## Core Idea
+## Application
 
-Most systems fail when exposed to real-world complexity.
-
-The approach behind this portfolio is:
-
-> Separate reasoning from execution.
-
-- AI -> reasoning: classification and interpretation
-- Systems -> execution: deterministic and reliable workflows
-
-This separation allows systems to remain predictable, scalable, and maintainable.
-
-## Structure
-
-The portfolio is organized into three layers:
-
-### 1. Experience
-
-Timeline of engineering work, focused on:
-
-- system design
-- debugging
-- production reliability
-
-### 2. Selected Systems
-
-Curated systems with:
-
-- problem definition
-- architecture overview
-- design decisions
-- tradeoffs
-- real-world impact
-
-### 3. Open Source
-
-Supporting experiments and implementations.
-
-## Tech Stack
-
-- Frontend: Vite, React, TypeScript, Tailwind
-- Backend concepts: event-driven systems, stateful workflows, API orchestration
-- Deployment: Vercel
-
-## Systems Included
-
-- Cussien Cart Generation System
-- DeskRemote
-
-Each system has a dedicated write-up under `/systems/[slug]`.
+React, TypeScript, Vite and Tailwind. Navigation is Home / Work / Resume. Existing URLs remain `/`, `/projects`, `/systems/:slug` and `/resume`; `/projects/:slug` resolves the same work catalog. Open-source cards use curated evidence, without fetching arbitrary GitHub descriptions. Vercel routing is configured in `vercel.json`.
 
 ## Development
 
-```bash
+```sh
 npm install
 npm run dev
+npm run build
+npm run test
+npm run lint
 ```
 
-## Focus
-
-This is not a generic portfolio.
-
-It is a representation of how I design systems:
-
-- reliable under real-world conditions
-- structured around clear responsibilities
-- built with operational constraints in mind
+The existing npm lockfile is out of sync with the manifest, so `npm ci` currently fails. The content migration was checked using `npm install --package-lock=false`; dependency updates are separate work.

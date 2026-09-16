@@ -1,524 +1,668 @@
-export interface System {
-  id: string;
-  slug: string;
-  title: string;
-  category: string;
-  hook: string;
-  problem: string;
-  system: string;
-  impact: string;
-  stack: string[];
-  displayStack?: string[];
-  repoUrl?: string;
-  detail?: SystemDetail;
-}
-
-export interface SystemDetail {
-  overview: string;
-  problemDetail: string;
-  constraints?: string[];
-  architecture: string;
-  architectureDiagram?: string;
-  keyDecisions: { decision: string; reasoning: string }[];
-  tradeoffs: { tradeoff: string; reasoning: string }[];
-  impactDetail: string[];
-  modelDetail?: string;
-  backendDetail?: string;
-  futureWork?: string[];
-}
-export const systems: System[] = [
+// Public copy derived from docs/career-2; evidence snapshot August 12-13, 2026.
+export const systems = [
   {
-    id: "sendo",
-    slug: "sendo",
-    title: "Sendo",
-    category: "Desktop orchestration",
-    hook:
-      "Local execution layer for Spotify Connect + Fire TV, with explicit device targeting, reusable control flows, and recovery-aware state handling.",
-    problem:
-      "Spotify playback and Fire TV control are split across separate interfaces, leaving common actions like wake, launch, connect, and transfer playback fragile and repetitive.",
-    system:
-      "Windows desktop orchestration system that coordinates Spotify Connect playback, Fire TV control, and reusable user-defined execution flows through a local Rust/Tauri stack.",
-    impact:
-      "Collapsed a brittle multi-step media workflow into a single deterministic control layer with explicit targeting, persistent state, reusable bindings, and recovery-aware execution.",
-    stack: ["Rust", "Tauri", "TypeScript", "ADB", "Spotify API"],
-    displayStack: ["Rust", "Tauri", "TypeScript", "ADB", "Spotify API"],
-    repoUrl: "https://github.com/postigodev/sendo",
-    detail: {
-      overview:
-        "Sendo is a Windows desktop orchestration tool for controlling Spotify playback and Fire TV behavior from one local system. The real problem is not just remote control, but coordinating two different stateful systems with different identities, transports, and failure modes. Instead of acting like a passive dashboard, Sendo provides a local execution layer that coordinates device communication, Spotify auth, playback transfer, persistent bindings, tray actions, startup behavior, and global hotkeys inside one desktop application.",
-      problemDetail:
-        "Spotify playback and Fire TV interaction are normally spread across phone apps, TV remotes, desktop Spotify clients, and manual setup steps. Common workflows like waking the TV, launching Spotify, and transferring playback are therefore brittle, repetitive, and easy to break.\n\nThe core challenge was not sending commands, but keeping state coherent across two independently evolving domains:\n- Spotify Connect state, which is remote, account-scoped, and eventually consistent\n- Fire TV state, which is local, device-scoped, and network-dependent\n\nThese domains can diverge at any time. The system therefore needed to reconcile external state, survive auth and reachability failures, and prevent ambiguous playback routing.",
-      constraints: [
-        "The system had to run locally on Windows as a desktop app",
-        "Fire TV communication depended on ADB over TCP and local network reachability",
-        "Spotify auth and playback needed to work through desktop-managed OAuth, cached tokens, and explicit target-device selection"
-      ],
-      architecture:
-        "Sendo is structured around a Rust execution core and a Tauri desktop shell.\n\n- Rust owns the execution layer: configuration, Fire TV communication, Spotify auth, playback transfer, target resolution, bindings, and persistent local state\n- Tauri provides the desktop shell, tray integration, startup behavior, notifications, and the command bridge between UI and execution logic\n- The TypeScript frontend provides the local control UI and view state while using controlled polling to reconcile external playback state with UI state\n- ADB over TCP enables Fire TV wake, launch, navigation, media keys, and app scanning\n- Spotify integration handles token caching, device lookup, playback targeting, transfer, and transport control\n\nBindings, tray actions, and hotkeys form a reusable execution layer on top of the lower-level device commands, making the system useful beyond a single page UI.",
-      architectureDiagram: `+------------------+
-|   Desktop UI     |
-|   TypeScript     |
-+---------+--------+
-          |
-          v
-+---------+--------+
-|    Tauri Shell   |
-| tray + bridge    |
-+---------+--------+
-          |
-          v
-+-------------------------------+
-|           Rust Core           |
-| config | bindings | Spotify   |
-| Fire TV control | execution   |
-+-----------+-------------------+
-            |
-      +-----+-----+
-      |           |
-      v           v
-+-------------+ +-------------+
-| Spotify API | | Fire TV ADB |
-| OAuth/ctrl  | | over TCP    |
-+-------------+ +-------------+`,
-      keyDecisions: [
+    "id": "preppie",
+    "slug": "preppie",
+    "title": "Preppie",
+    "category": "Collaborative product",
+    "hook": "Backend and integration work for recipe, meal-plan and cart workflows.",
+    "problem": "Backend and integration work for recipe, meal-plan and cart workflows.",
+    "system": "Backend/product work across cart lifecycle, capture/import, recipe discovery, meal-plan validation and related shared contracts.",
+    "impact": "Release gates, database contracts and recovery paths in a shared product.",
+    "stack": [
+      "TypeScript",
+      "NestJS",
+      "Prisma",
+      "PostgreSQL",
+      "SQL",
+      "Git/GitHub",
+      "Railway",
+      "Vercel"
+    ],
+    "repoUrl": "https://github.com/AxiomaSystems/Chef",
+    "featured": true,
+    "detail": {
+      "overview": "Release gates, database contracts and recovery paths in a shared product.",
+      "sections": [
         {
-          decision: "Separated the Rust execution core from the desktop UI",
-          reasoning:
-            "Device communication, orchestration, and side-effect-heavy logic remain isolated from rendering concerns, which makes the system easier to evolve and easier to debug under real device failures."
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Backend/product work across cart lifecycle, capture/import, recipe discovery, meal-plan validation and related shared contracts.",
+            "Hardened PostgreSQL/Supabase application-owned schema contracts, RLS/grants, constraints and FK/index hygiene.",
+            "Added repository verification, trunk safeguards, environment isolation, fail-closed readiness and migration/release gates.",
+            "Added a guarded logical database-recovery path, twice-daily restore configuration, restore rehearsal tooling and runbooks."
+          ]
         },
         {
-          decision:
-            "Introduced bindings, tray actions, startup behavior, and global hotkeys as first-class execution surfaces",
-          reasoning:
-            "Repeated multi-step actions become persistent local workflows instead of manual UI sequences."
-        },
-        {
-          decision:
-            "Made Spotify playback targeting explicit by persisting a selected device ID",
-          reasoning:
-            "This prevents ambiguous routing when multiple Spotify Connect devices exist and keeps UI state aligned with the real target."
-        },
-        {
-          decision:
-            "Handled playback synchronization through controlled polling instead of event-driven updates",
-          reasoning:
-            "Spotify and Fire TV do not expose reliable push-based state updates, so the system must actively reconcile external state without introducing stale UI or excessive polling."
+          "title": "Shared ownership",
+          "paragraphs": [
+            "Piero authored substantial backend/integration/reliability work; product ownership is collaborative."
+          ]
         }
       ],
-      tradeoffs: [
+      "artifacts": [
         {
-          tradeoff: "Local desktop orchestration instead of a cloud-mediated controller",
-          reasoning:
-            "This gives fast direct control and simple ownership for a single user, but ties the system to the host machine, local environment, and installed dependencies such as ADB."
+          "label": "AxiomaSystems/Chef/pull/44",
+          "url": "https://github.com/AxiomaSystems/Chef/pull/44"
         },
         {
-          tradeoff: "ADB-based Fire TV integration",
-          reasoning:
-            "ADB provides practical low-level device control without TV-specific SDK work, but introduces real constraints around network reachability, permissions, and device-specific timing."
+          "label": "AxiomaSystems/Chef/pull/61",
+          "url": "https://github.com/AxiomaSystems/Chef/pull/61"
+        },
+        {
+          "label": "AxiomaSystems/Chef/pull/125",
+          "url": "https://github.com/AxiomaSystems/Chef/pull/125"
+        },
+        {
+          "label": "AxiomaSystems/Chef/pull/127",
+          "url": "https://github.com/AxiomaSystems/Chef/pull/127"
+        },
+        {
+          "label": "AxiomaSystems/Chef/pull/128",
+          "url": "https://github.com/AxiomaSystems/Chef/pull/128"
+        },
+        {
+          "label": "AxiomaSystems/Chef/pull/129",
+          "url": "https://github.com/AxiomaSystems/Chef/pull/129"
+        },
+        {
+          "label": "AxiomaSystems/Chef/pull/131",
+          "url": "https://github.com/AxiomaSystems/Chef/pull/131"
         }
-      ],
-      impactDetail: [
-        "Unified Spotify Connect routing and Fire TV control into a single deterministic execution layer",
-        "Reduced repeated multi-step media workflows into persistent bindings, tray actions, and global shortcuts",
-        "Built explicit recovery and target-selection behavior instead of a passive dashboard or one-off remote app"
-      ],
-      futureWork: [
-        "Add stronger diagnostics, tests, and release hardening around external device failures",
-        "Improve Fire TV app metadata and launcher discovery",
-        "Expand execution history, recovery UX, and advanced device-management workflows",
-        "Generalize device control to support multiple TV platforms beyond Fire TV"
       ]
-    }
+    },
+    "evidenceRefs": [
+      "EV_PREPPIE_PR_AGGREGATE_20260812",
+      "EV_PREPPIE_PR_44_CART_LIFECYCLE",
+      "EV_PREPPIE_PR_61_POSTGRES_HARDENING",
+      "EV_PREPPIE_PR_125_TRUNK_SAFEGUARDS",
+      "EV_PREPPIE_PR_127_ENV_ISOLATION",
+      "EV_PREPPIE_PR_128_READINESS",
+      "EV_PREPPIE_PR_129_DB_RELEASES",
+      "EV_PREPPIE_PR_131_DB_RECOVERY"
+    ]
   },
   {
-    id: "urbanlens",
-    slug: "urbanlens",
-    title: "UrbanLens",
-    category: "Thermal investigation",
-    hook:
-      "Locality analysis pipeline that turns a map capture into thermal evidence, classified hotspots, ranked interventions, and grounded follow-up reasoning.",
-    problem:
-      "Urban heat tools can show that a place is hot, but they rarely explain what is driving the heat, what matters most, or what should be inspected first.",
-    system:
-      "Urban heat investigation system that combines Google Maps capture, thermal generation, hotspot classification, deterministic ranking, and agent-grounded follow-up analysis.",
-    impact:
-      "Built a full map-capture-to-analysis pipeline that turns a selected real-world locality into thermal evidence, classified hotspot surfaces, ranked intervention candidates, and stored analysis artifacts for grounded Q&A.",
-    stack: [
+    "id": "coaktiva-automation",
+    "slug": "coaktiva-automation",
+    "title": "Coaktiva S.A.",
+    "category": "Sanitized reference",
+    "hook": "Customer-operations automation connecting WhatsApp, n8n, OpenAI and Google services.",
+    "problem": "Customer-operations automation connecting WhatsApp, n8n, OpenAI and Google services.",
+    "system": "Built stateful automation integrating WhatsApp, OpenAI, Google services and n8n for customer-operations workflows.",
+    "impact": "Document validation and operator handoff remain human-reviewable.",
+    "stack": [
+      "n8n",
+      "WhatsApp Cloud API",
+      "OpenAI API",
+      "Google Sheets",
+      "Google Drive",
+      "Gmail",
+      "webhooks"
+    ],
+    "repoUrl": "https://github.com/postigodev/customer-ops-document-validation",
+    "featured": true,
+    "detail": {
+      "overview": "Document validation and operator handoff remain human-reviewable.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Built stateful automation integrating WhatsApp, OpenAI, Google services and n8n for customer-operations workflows.",
+            "Kept document validation and operator handoff paths explicitly human-reviewable rather than fully autonomous."
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "label": "postigodev/customer-ops-document-validation",
+          "url": "https://github.com/postigodev/customer-ops-document-validation"
+        }
+      ]
+    },
+    "evidenceRefs": [
+      "EV_COAKTIVA_2025_SOLE_DEV_CONTEXT",
+      "EV_COAKTIVA_2025_SANITIZED_REPO"
+    ]
+  },
+  {
+    "id": "cimax-modernization",
+    "slug": "cimax-modernization",
+    "title": "Cimax — Sanitized Modernization",
+    "category": "Public modernization",
+    "hook": "Query, cache and request-lifecycle work on a sanitized operations API.",
+    "problem": "Query, cache and request-lifecycle work on a sanitized operations API.",
+    "system": "Moved filtering/search/pagination and bulk delete work toward MongoDB queries/deleteMany.",
+    "impact": "2026 modernization; separate from the original 2023 contract.",
+    "stack": [
+      "JavaScript",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "Redis",
+      "BullMQ",
+      "Docker",
+      "OpenAPI",
+      "k6"
+    ],
+    "repoUrl": "https://github.com/postigodev/cimax-platform",
+    "featured": true,
+    "detail": {
+      "overview": "2026 modernization; separate from the original 2023 contract.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Moved filtering/search/pagination and bulk delete work toward MongoDB queries/deleteMany.",
+            "Added Redis read caching with explicit write invalidation and cache hit/miss/bypass instrumentation.",
+            "Added Mongo-backed request idempotency using canonical request hashes, conflict states and completed-response replay.",
+            "Added ordered up-only MongoDB migrations with applied tracking and a stale-aware lock.",
+            "Added a BullMQ order-event worker with retry/backoff behavior and durable AuditEvent persistence.",
+            "Added viewer/operator/admin API-key roles, health checks and Prometheus-style request/cache metrics."
+          ]
+        }
+      ],
+      "artifacts": []
+    },
+    "evidenceRefs": [
+      "EV_CIMAX_2026_CI_21_TESTS",
+      "EV_CIMAX_2026_QUERY_REFACTOR",
+      "EV_CIMAX_2026_REDIS_CACHE",
+      "EV_CIMAX_2026_MONGO_IDEMPOTENCY",
+      "EV_CIMAX_2026_MIGRATIONS",
+      "EV_CIMAX_2026_BULLMQ_AUDIT",
+      "EV_CIMAX_2026_AUTH_METRICS"
+    ]
+  },
+  {
+    "id": "koba",
+    "slug": "koba",
+    "title": "Koba",
+    "category": "Rust developer tool",
+    "hook": "Git workflow assistance with explicit read, recommend, preview and apply boundaries.",
+    "problem": "Git workflow assistance with explicit read, recommend, preview and apply boundaries.",
+    "system": "Designed a read/recommend/preview/apply safety model that keeps staging, commits, pushes and history rewrites under explicit user control.",
+    "impact": "Staging, commits, pushes and history edits require explicit mutation boundaries.",
+    "stack": [
+      "Rust",
+      "Git/GitHub",
+      "CI/CD",
+      "Scoop"
+    ],
+    "repoUrl": "https://github.com/postigodev/koba",
+    "featured": true,
+    "detail": {
+      "overview": "Staging, commits, pushes and history edits require explicit mutation boundaries.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Designed a read/recommend/preview/apply safety model that keeps staging, commits, pushes and history rewrites under explicit user control.",
+            "Built structured Git status parsing and shared working-tree analysis used across commit/check/PR planning commands.",
+            "Published v0.1.7 with multi-platform binaries, checksums and Scoop distribution."
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "label": "postigodev/koba/releases/tag/v0.1.7",
+          "url": "https://github.com/postigodev/koba/releases/tag/v0.1.7"
+        }
+      ]
+    },
+    "evidenceRefs": [
+      "EV_KOBA_RELEASE_017",
+      "EV_KOBA_SAFETY_MODEL_SOURCE",
+      "EV_KOBA_WORKTREE_ANALYSIS_SOURCE"
+    ]
+  },
+  {
+    "id": "dm2text",
+    "slug": "dm2text",
+    "title": "DM2Text",
+    "category": "Browser extension",
+    "hook": "Copy ordered Instagram conversation context across a virtualized DOM.",
+    "problem": "Copy ordered Instagram conversation context across a virtualized DOM.",
+    "system": "Reconstructs ordered Instagram DM context across virtualized DOM windows while preserving an exact user-selected endpoint.",
+    "impact": "Preserves the exact selected endpoint and keeps core transcript processing local.",
+    "stack": [
+      "TypeScript",
+      "WXT",
+      "Chrome Manifest V3",
+      "Vitest"
+    ],
+    "repoUrl": "https://github.com/postigodev/dm2text",
+    "featured": true,
+    "detail": {
+      "overview": "Preserves the exact selected endpoint and keeps core transcript processing local.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Reconstructs ordered Instagram DM context across virtualized DOM windows while preserving an exact user-selected endpoint.",
+            "Keeps the core capture/transcript flow local without persistent conversation storage or intentional network transmission.",
+            "Added automated tests and size budgets for the production extension bundle."
+          ]
+        },
+        {
+          "title": "Capture and transcript artifacts",
+          "paragraphs": [
+            "Product screenshots document the copy-context action and bounded-count dialog. The transcript-format documentation includes an anonymized output example."
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "label": "postigodev/dm2text/releases/tag/v0.1.0",
+          "url": "https://github.com/postigodev/dm2text/releases/tag/v0.1.0"
+        },
+        {
+          "label": "postigodev/dm2text/releases/tag/v0.1.1",
+          "url": "https://github.com/postigodev/dm2text/releases/tag/v0.1.1"
+        },
+        {
+          "label": "postigodev/dm2text/tree/main/docs/assets",
+          "url": "https://github.com/postigodev/dm2text/tree/main/docs/assets"
+        },
+        {
+          "label": "postigodev/dm2text#transcript-format",
+          "url": "https://github.com/postigodev/dm2text#transcript-format"
+        }
+      ]
+    },
+    "evidenceRefs": [
+      "EV_DM2TEXT_RELEASE_010",
+      "EV_DM2TEXT_RELEASE_011",
+      "EV_DM2TEXT_PRODUCT_SCREENSHOTS",
+      "EV_DM2TEXT_TRANSCRIPT_FORMAT_DOCS",
+      "EV_DM2TEXT_VIRTUALIZED_DOM_SOURCE",
+      "EV_DM2TEXT_LOCAL_ONLY_BOUNDARY",
+      "EV_DM2TEXT_CI_119_TESTS",
+      "EV_DM2TEXT_BUILD_SIZE_SNAPSHOT"
+    ]
+  },
+  {
+    "id": "trama",
+    "slug": "trama",
+    "title": "Trama",
+    "category": "Desktop prototype",
+    "hook": "A listening companion with event-derived state and explainable recommendations.",
+    "problem": "A listening companion with event-derived state and explainable recommendations.",
+    "system": "Derives listening-session state from persisted playback and feedback event history rather than only the current UI snapshot.",
+    "impact": "SQLite persistence and opt-in Spotify queue automation with duplicate protection and cooldowns.",
+    "stack": [
+      "TypeScript",
+      "Rust",
+      "Tauri",
+      "SQLite",
+      "Spotify Web API",
+      "OAuth",
+      "Windows media APIs"
+    ],
+    "repoUrl": "https://github.com/postigodev/trama",
+    "featured": false,
+    "detail": {
+      "overview": "SQLite persistence and opt-in Spotify queue automation with duplicate protection and cooldowns.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Derives listening-session state from persisted playback and feedback event history rather than only the current UI snapshot.",
+            "Ranks candidates with a transparent heuristic breakdown plus human-readable reasons and warnings.",
+            "Uses Rust/Windows media-session APIs and translates playback snapshots into confidence-scored listening events.",
+            "Implemented local SQLite persistence behind typed TypeScript repositories through Tauri IPC.",
+            "Implemented opt-in Spotify queue automation with progress gating, duplicate protection, decision persistence and failure cooldown."
+          ]
+        }
+      ],
+      "artifacts": []
+    },
+    "evidenceRefs": [
+      "EV_TRAMA_REPO_STATE_SNAPSHOT_20260812",
+      "EV_TRAMA_EVENT_SESSION_SOURCE",
+      "EV_TRAMA_RANKING_SOURCE",
+      "EV_TRAMA_WINDOWS_MEDIA_SOURCE",
+      "EV_TRAMA_SQLITE_PERSISTENCE_SOURCE",
+      "EV_TRAMA_AUTOPILOT_SOURCE"
+    ]
+  },
+  {
+    "id": "sendo",
+    "slug": "sendo",
+    "title": "Sendo",
+    "category": "Windows desktop utility",
+    "hook": "Spotify Connect and Fire TV control through a local Rust/Tauri application.",
+    "problem": "Spotify Connect and Fire TV control through a local Rust/Tauri application.",
+    "system": "Coordinates Fire TV ADB/TCP control with Spotify Connect in a Rust/Tauri Windows utility.",
+    "impact": "Exact playback-target identity, OAuth lifecycle and bounded ADB subprocesses.",
+    "stack": [
+      "Rust",
+      "Tauri",
+      "Spotify Web API/Connect",
+      "ADB/TCP",
+      "OAuth"
+    ],
+    "repoUrl": "https://github.com/postigodev/sendo",
+    "featured": false,
+    "detail": {
+      "overview": "Exact playback-target identity, OAuth lifecycle and bounded ADB subprocesses.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Coordinates Fire TV ADB/TCP control with Spotify Connect in a Rust/Tauri Windows utility.",
+            "Requires an exact Spotify playback target identity and refuses ambiguous device matches.",
+            "Implemented Spotify OAuth token lifecycle and bounded ADB subprocess handling.",
+            "Maintains the public project and merged external contributor PRs."
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "label": "postigodev/sendo/releases/tag/v0.1.0",
+          "url": "https://github.com/postigodev/sendo/releases/tag/v0.1.0"
+        }
+      ]
+    },
+    "evidenceRefs": [
+      "EV_SENDO_RELEASE_010",
+      "EV_SENDO_EXTERNAL_PR_AGGREGATE_20260812",
+      "EV_SENDO_CONTROL_PLANES_SOURCE",
+      "EV_SENDO_TARGET_IDENTITY_SOURCE",
+      "EV_SENDO_OAUTH_SOURCE",
+      "EV_SENDO_SUBPROCESS_SOURCE"
+    ]
+  },
+  {
+    "id": "tierzo",
+    "slug": "tierzo",
+    "title": "Tierzo",
+    "category": "Ranking workspace",
+    "hook": "Editable rankings with stable item identity across regeneration and file intake.",
+    "problem": "Editable rankings with stable item identity across regeneration and file intake.",
+    "system": "Introduced opaque workspace-local item IDs and reconciliation so compatible rankings survive reorder, rename, duplicates, additions/removals and regeneration.",
+    "impact": "Explicit artifact lifecycle, stale-response protection and bounded TXT/CSV/XLSX intake.",
+    "stack": [
+      "TypeScript",
+      "Python",
+      "FastAPI",
+      "Next.js",
+      "OpenAI API",
+      "TMDb",
+      "Vercel",
+      "Railway"
+    ],
+    "repoUrl": "https://github.com/postigodev/tierzo",
+    "featured": false,
+    "detail": {
+      "overview": "Explicit artifact lifecycle, stale-response protection and bounded TXT/CSV/XLSX intake.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Introduced opaque workspace-local item IDs and reconciliation so compatible rankings survive reorder, rename, duplicates, additions/removals and regeneration.",
+            "Modeled explicit job/pack lifecycle states, distinguished lost from expired and protected the browser from stale async responses.",
+            "Exposed provider capability/degraded-mode contracts with deterministic fallback where valid.",
+            "Added bounded TXT/CSV/XLSX intake through the existing stable-identity/reconciliation path."
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "label": "postigodev/tierzo/pull/12",
+          "url": "https://github.com/postigodev/tierzo/pull/12"
+        },
+        {
+          "label": "postigodev/tierzo/pull/13",
+          "url": "https://github.com/postigodev/tierzo/pull/13"
+        },
+        {
+          "label": "postigodev/tierzo/pull/15",
+          "url": "https://github.com/postigodev/tierzo/pull/15"
+        },
+        {
+          "label": "postigodev/tierzo/pull/16",
+          "url": "https://github.com/postigodev/tierzo/pull/16"
+        }
+      ]
+    },
+    "evidenceRefs": [
+      "EV_TIERZO_DEPLOYMENT_SNAPSHOT_20260812",
+      "EV_TIERZO_NO_GHA_SNAPSHOT_20260812",
+      "EV_TIERZO_PR12_STABLE_IDENTITY",
+      "EV_TIERZO_PR13_EPHEMERAL_LIFECYCLE",
+      "EV_TIERZO_PR15_CAPABILITIES",
+      "EV_TIERZO_PR16_FILE_INTAKE"
+    ]
+  },
+  {
+    "id": "aeris",
+    "slug": "aeris",
+    "title": "Aeris",
+    "category": "Team hackathon project",
+    "hook": "Environmental context and recommendation orchestration around vision detections.",
+    "problem": "Environmental context and recommendation orchestration around vision detections.",
+    "system": "Integrated processed CASTNET data with live weather, air-quality and alert APIs into a normalized context layer with independent source fallbacks and cache.",
+    "impact": "My scope: backend, provider fallback and runtime integration; primary YOLO training belongs to Galgallo.",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "Open-Meteo",
+      "weather.gov",
+      "Gemini API",
+      "Anthropic API",
+      "YOLO runtime",
+      "React"
+    ],
+    "repoUrl": "https://github.com/LambSystems/aeris",
+    "featured": false,
+    "detail": {
+      "overview": "My scope: backend, provider fallback and runtime integration; primary YOLO training belongs to Galgallo.",
+      "sections": [
+        {
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Integrated processed CASTNET data with live weather, air-quality and alert APIs into a normalized context layer with independent source fallbacks and cache.",
+            "Added recommendation caching, provider/source metadata and deterministic fallback around Gemini/Anthropic recommendations.",
+            "Integrated the Python/YOLO runtime with FastAPI/React through structured latest-detection state."
+          ]
+        },
+        {
+          "title": "Team and timing",
+          "paragraphs": [
+            "Piero contributed backend orchestration and integration. Galgallo led YOLO training; Shuja shared AI, prompting and integration work. Post-hackathon hardening is separate from the submission."
+          ]
+        }
+      ],
+      "artifacts": []
+    },
+    "evidenceRefs": [
+      "EV_AERIS_HACKATHON_CUTOFF",
+      "EV_AERIS_TEAM_YOLO_TRAINING_ATTRIBUTION",
+      "EV_AERIS_AWARD_PROJECT_DOCS",
+      "EV_AERIS_PIERO_ENV_CONTEXT_COMMIT",
+      "EV_AERIS_PIERO_LLM_FALLBACK_COMMIT",
+      "EV_AERIS_PIERO_VISION_BRIDGE_COMMITS"
+    ]
+  },
+  {
+    "id": "urbanlens",
+    "slug": "urbanlens",
+    "title": "UrbanLens",
+    "category": "Team hackathon prototype",
+    "hook": "Map-based heat investigation with deterministic ranking and bounded model reasoning.",
+    "problem": "Map-based heat investigation with deterministic ranking and bounded model reasoning.",
+    "system": "Worked on analysis contracts, capture/API alignment, provider paths and repository hardening.",
+    "impact": "My scope: contracts, scoring, provider paths and repository hardening. Thermal output is relative, not calibrated temperature.",
+    "stack": [
       "Python",
       "FastAPI",
       "Pydantic",
       "Next.js",
       "React",
-      "TypeScript",
-      "Tailwind",
-      "Google Maps API",
-      "Anthropic",
-      "Gemini",
-      "Featherless",
-      "ElevenLabs",
+      "Google Maps",
       "ThermalGen",
-      "PyTorch",
-      "Pillow"
+      "LLM providers"
     ],
-    displayStack: ["Python", "FastAPI", "Next.js", "ThermalGen", "Google Maps", "LLMs"],
-    repoUrl: "https://github.com/LambSystems/UrbanLens",
-    detail: {
-      overview:
-        "UrbanLens is a localized urban heat investigation system. A user selects a region directly on a Google Maps satellite view, and the frontend sends both geospatial metadata and a captured image to the backend. The backend persists the capture, runs ThermalGen to generate thermal evidence, proposes hotspots, classifies each hotspot using RGB crop inspection and optional multimodal reasoning, ranks findings by severity and confidence, and exposes a planner for grounded follow-up questions over the generated analysis.",
-      problemDetail:
-        "Urban heat tools often stop at visualization. Satellite maps show surfaces, thermal imagery shows heat, and planning dashboards show aggregate indicators, but none of these alone answer the operational question: what should someone inspect or improve first in this specific locality?\n\nThe core challenge was connecting visual evidence, generated thermal evidence, surface classification, ranking logic, and interactive reasoning without relying on a perfect dataset. The system needed to work from user-selected map imagery while keeping the analysis inspectable and grounded.",
-      constraints: [
-        "The system had to work without a clean pre-existing drone or thermal dataset",
-        "Frontend map selection had to align with model-sized image captures so hotspot coordinates could be rendered accurately",
-        "Thermal output and RGB satellite imagery had to be reconciled into a single geospatial analysis result",
-        "Surface classification had to degrade gracefully when roofs, roads, and parking lots were visually ambiguous",
-        "Agent behavior needed to remain exploratory without breaking the deterministic analysis and ranking pipeline"
-      ],
-      architecture:
-        "UrbanLens separates capture, thermal generation, perception, scoring, grounded reasoning, and UI into explicit layers.\n\n- The Next.js frontend owns region selection, map capture, hotspot rendering, trace visualization, planner interaction, and optional voice briefing playback\n- The FastAPI backend owns typed analysis contracts, capture upload, local persistence, ThermalGen execution, hotspot proposal, perception enrichment, ranking, planner responses, and voice briefing generation\n- ThermalGen converts a captured RGB image into thermal evidence and hotspot candidates\n- The perception layer crops the original image around each thermal candidate and classifies the visible surface using heuristic features plus optional multimodal classification\n- The scoring layer computes anomaly, severity, confidence, and final rank scores so the priority order remains inspectable\n- The planner answers questions over an existing stored analysis instead of replacing the analysis pipeline\n\nThe key boundary is that reasoning can investigate and explain, while ranking remains grounded in typed evidence and deterministic scoring.",
-      architectureDiagram: `+-----------------------------+
-|        Next.js UI           |
-| Google Maps selection       |
-| satellite capture           |
-| hotspots + trace + planner  |
-+--------------+--------------+
-               |
-               v
-+--------------+--------------+
-|           FastAPI           |
-| analysis API | planner      |
-| capture store | session API |
-+------+---------------+------+
-       |               |
-       v               v
-+------+-------+   +---+----------------+
-| ThermalGen   |   | LLMProvider        |
-| RGB -> heat  |   | Anthropic/Gemini/  |
-| hotspot cand |   | Featherless/Mock   |
-+------+-------+   +---+----------------+
-       |
-       v
-+------+----------------------+
-| Perception + Classification |
-| RGB crop inspection         |
-| surface family + confidence |
-+------+----------------------+
-       |
-       v
-+------+----------------------+
-| Scoring + Ranking           |
-| anomaly | severity | conf   |
-| final priority order        |
-+------+----------------------+
-       |
-       v
-+------+----------------------+
-| Planner + Voice Briefing    |
-| grounded Q&A + explanation  |
-+-----------------------------+`,
-      keyDecisions: [
+    "repoUrl": "https://github.com/LambSystems/urbanlens",
+    "featured": false,
+    "detail": {
+      "overview": "My scope: contracts, scoring, provider paths and repository hardening. Thermal output is relative, not calibrated temperature.",
+      "sections": [
         {
-          decision:
-            "Used Google Maps satellite capture as the primary input",
-          reasoning:
-            "This created a reproducible input pipeline without blocking on drone or municipal thermal datasets."
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Worked on analysis contracts, capture/API alignment, provider paths and repository hardening.",
+            "Worked within a design where hotspot ranking remains deterministic/auditable while model-backed reasoning is bounded to explanation/planning over stored analysis.",
+            "Authored an RGB/LLM hotspot surface-classification PR that was closed without merge.",
+            "Authored a merged repo-cleanup PR for notebook outputs and language stats."
+          ]
         },
         {
-          decision:
-            "Kept ThermalGen inside a larger investigation pipeline",
-          reasoning:
-            "Thermal generation becomes more useful when combined with classification, ranking, and grounded follow-up reasoning."
-        },
-        {
-          decision: "Separated reasoning from deterministic scoring",
-          reasoning:
-            "The planner can explain and investigate, while priority ranking remains auditable through explicit evidence and scores."
-        },
-        {
-          decision:
-            "Classified hotspots from RGB crops rather than only thermal intensity",
-          reasoning:
-            "Thermal evidence localizes heat concentration, but RGB inspection provides the semantic layer needed to distinguish roofs, roads, vegetation, and ambiguous surfaces."
-        },
-        {
-          decision: "Introduced an LLMProvider abstraction",
-          reasoning:
-            "Provider flexibility made the planner more resilient and avoided hard-coupling the reasoning layer to a single vendor."
+          "title": "Prototype limits",
+          "paragraphs": [
+            "ThermalGen adaptation and model work belong to the team. The RGB/LLM surface-classification experiment was closed without merge and is not shipped functionality."
+          ]
         }
       ],
-      tradeoffs: [
+      "artifacts": [
         {
-          tradeoff: "Map-based satellite captures instead of real drone or sensor data",
-          reasoning:
-            "This improved reproducibility and speed, but production deployment should support higher-resolution thermal and aerial datasets."
+          "label": "LambSystems/urbanlens/pull/3",
+          "url": "https://github.com/LambSystems/urbanlens/pull/3"
         },
         {
-          tradeoff:
-            "Heuristic and multimodal classification instead of a trained segmentation model",
-          reasoning:
-            "A dedicated segmentation model would likely improve consistency, but the chosen approach was faster to integrate and sufficient for the current system."
-        },
-        {
-          tradeoff: "Planner constrained to generated analyses",
-          reasoning:
-            "Restricting follow-up questions to an existing analysis kept the system grounded and prevented unbounded, weakly supported reasoning."
+          "label": "LambSystems/urbanlens/pull/4",
+          "url": "https://github.com/LambSystems/urbanlens/pull/4"
         }
-      ],
-      impactDetail: [
-        "Built a full map-capture-to-analysis pipeline rather than a static heatmap demo",
-        "Connected ThermalGen output to hotspot proposal, classification, and ranked intervention candidates",
-        "Added grounded follow-up reasoning over stored analyses instead of an ungrounded chatbot",
-        "Integrated typed backend contracts across capture, scoring, planner, and UI layers"
-      ],
-      futureWork: [
-        "Replace local artifact persistence with cloud storage and saved analysis records",
-        "Train or integrate a dedicated satellite surface segmentation model",
-        "Add richer environmental layers such as canopy coverage, NDVI, land use, flood risk, and solar exposure",
-        "Calibrate against real thermal sensor or municipal heat datasets",
-        "Extend from single-locality analysis into comparative multi-region planning workflows"
       ]
-    }
+    },
+    "evidenceRefs": [
+      "EV_URBANLENS_PIPELINE_DOCS",
+      "EV_URBANLENS_TEAM_CONTRIBUTIONS_DOC",
+      "EV_URBANLENS_RELATIVE_THERMAL_LIMITATION",
+      "EV_URBANLENS_DETERMINISTIC_AI_BOUNDARY",
+      "EV_URBANLENS_PR3_CLOSED_UNMERGED",
+      "EV_URBANLENS_PR4_MERGED"
+    ]
   },
   {
-    id: "aeris",
-    slug: "aeris",
-    title: "Aeris",
-    category: "Environmental decision pipeline",
-    hook:
-      "Live environmental scanner that keeps perception fast while context loading and recommendation generation run through typed, resilient backend boundaries.",
-    problem:
-      "Environmental dashboards expose conditions and vision models detect objects, but neither turns visible waste plus local environmental context into immediate action.",
-    system:
-      "Context-aware environmental vision system that combines live YOLO waste detection, CASTNET-backed context, weather and air-quality signals, and a resilient recommendation layer.",
-    impact:
-      "Turned a passive detection demo into a perception-to-action pipeline with responsive live inference, contextual risk grounding, provider fallback, caching, and deterministic policy backup.",
-    stack: [
-      "Python",
-      "FastAPI",
-      "Streamlit",
-      "PyTorch",
-      "Ultralytics YOLO",
-      "OpenCV",
-      "React",
-      "Vite",
+    "id": "brumaire",
+    "slug": "brumaire",
+    "title": "Brumaire",
+    "category": "Browser media prototype",
+    "hook": "Local MP4 extension through compatible H.264/AAC packet remuxing.",
+    "problem": "Local MP4 extension through compatible H.264/AAC packet remuxing.",
+    "system": "Built a browser-local H.264/AAC MP4 extension path that remuxes compatible video packets instead of transcoding video.",
+    "impact": "Audio fallback and generated-output verification; mobile validation remained pending at the source snapshot.",
+    "stack": [
       "TypeScript",
-      "Tailwind",
-      "Pydantic",
-      "Gemini",
-      "Anthropic",
-      "CASTNET",
-      "Open-Meteo"
+      "React",
+      "Mediabunny",
+      "WebCodecs/browser media APIs",
+      "MP4/H.264/AAC processing"
     ],
-    displayStack: ["Python", "FastAPI", "YOLO", "OpenCV", "React", "CASTNET"],
-    repoUrl: "https://github.com/lambsystems/aeris",
-    detail: {
-      overview:
-        "Aeris is a live environmental scanner that turns object detection into context-aware sustainability guidance. A custom YOLO model detects visible waste objects such as cans, paper, and bottles, while the backend enriches each detection with CASTNET, weather, air-quality, and alert context. Instead of treating computer vision as the final output, Aeris uses vision as the perception layer in a larger decision pipeline that produces local, explainable actions.",
-      problemDetail:
-        "Most environmental tools stop at either monitoring or detection. Air-quality dashboards show regional conditions, but they rarely connect those conditions to what a person should do in a specific physical scene. Object detection systems can identify a bottle or piece of paper, but they do not understand whether wind, rain, ozone, particulate matter, or local risk changes the urgency of action.\n\nThe core challenge was connecting three distinct layers without collapsing responsiveness:\n- live visual perception from a camera feed\n- environmental context from external data sources\n- recommendation logic that remains useful even when LLM providers fail\n\nAeris therefore separates perception from reasoning, keeps the live camera responsive, normalizes detections into typed backend contracts, and generates concise action guidance without depending entirely on an external model provider.",
-      constraints: [
-        "The live camera experience had to remain responsive while YOLO inference and advice generation ran at different speeds",
-        "The system needed to support a local custom YOLO checkpoint while preserving a backend image-scan API for testing and integration",
-        "Environmental context had to be cached and normalized instead of repeatedly fetched during scanning",
-        "LLM-backed advice had to degrade gracefully to deterministic local policy if API keys, network access, or provider responses failed"
-      ],
-      architecture:
-        "Aeris separates perception, context, recommendation, and UI into explicit layers.\n\n- Streamlit owns the live WebRTC camera feed, local YOLO inference, object tracking, bounding-box drawing, frame skipping, confidence thresholds, and uploaded clip processing\n- FastAPI owns environmental context, schema validation, scan-frame support, latest-detection access, and sustainability advice generation\n- A lightweight local bridge lets the live vision runtime publish the latest actionable detection to the backend through a stable interface\n- React/Vite provides the product shell for current scan state, environmental context display, and recommendation output\n- The advice layer routes through Gemini or Anthropic when configured, caches repeated outputs, and falls back to deterministic rules when model providers are unavailable\n\nThis architecture keeps the critical boundary explicit: fast perception stays independent from slower context loading and recommendation generation.",
-      architectureDiagram: `+----------------------+
-|   React Product UI   |
-| scan + context + rec |
-+----------+-----------+
-           |
-           v
-+----------+-----------+
-|        FastAPI       |
-| schemas | context    |
-| advice  | detection  |
-+-----+------------+---+
-      |            |
-      v            v
-+-----+-----+  +---+----------------+
-| CASTNET   |  | AI / Fallback      |
-| Weather   |  | recommendation     |
-| Air APIs  |  | cache + policy     |
-+-----------+  +--------------------+
-
-+---------------------------+
-| Streamlit Vision Runtime  |
-| WebRTC + YOLO + tracking  |
-+-------------+-------------+
-              |
-              v
-+-------------+-------------+
-| Latest detection bridge   |
-+---------------------------+`,
-      keyDecisions: [
+    "repoUrl": "https://github.com/postigodev/brumaire",
+    "featured": false,
+    "detail": {
+      "overview": "Audio fallback and generated-output verification; mobile validation remained pending at the source snapshot.",
+      "sections": [
         {
-          decision: "Separated live perception from recommendation generation",
-          reasoning:
-            "YOLO inference remains fast and responsive while environmental lookup and recommendation generation run more slowly and asynchronously."
-        },
-        {
-          decision: "Used FastAPI and Pydantic as the system contract layer",
-          reasoning:
-            "Typed models make it easier to normalize detections, environmental context, risk flags, and advice across Streamlit, React, and backend surfaces."
-        },
-        {
-          decision: "Kept live YOLO inference inside the Python runtime",
-          reasoning:
-            "The custom PyTorch/Ultralytics checkpoint was most reliable in the local Python path for real-time detection."
-        },
-        {
-          decision: "Converted environmental readings into semantic risk flags",
-          reasoning:
-            "Raw values such as ozone, rainfall, wind, and PM2.5 are harder to act on directly; semantic flags provide a stable decision interface."
-        },
-        {
-          decision: "Added a provider cascade with deterministic fallback",
-          reasoning:
-            "The system remains useful even when external model providers fail."
-        },
-        {
-          decision:
-            "Cached advice by object class, CASTNET site, measurement date, and active risk profile",
-          reasoning:
-            "The same object often remains in frame across multiple scans, so caching reduces duplicate model calls and improves latency."
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Built a browser-local H.264/AAC MP4 extension path that remuxes compatible video packets instead of transcoding video.",
+            "Classifies AAC timing paths and uses audio-only decode/re-encode fallback when priming/timeline offsets require it.",
+            "Re-inspects generated media and compares packet/timeline properties against a planned verification ledger.",
+            "Added explicit handling/tests for browser/container duration mismatch, short video tails, shifted AAC timelines, capability failures and cancellation."
+          ]
         }
       ],
-      tradeoffs: [
-        {
-          tradeoff: "Streamlit-first live vision instead of fully native browser inference",
-          reasoning:
-            "Python-based YOLO inference was more reliable for the custom model, but required a bridge between the vision runtime and the product UI."
-        },
-        {
-          tradeoff: "Prototype event bridge instead of production event streaming",
-          reasoning:
-            "A lightweight local bridge reduced implementation risk, but a production system should replace it with WebSockets, Redis Streams, or another event layer."
-        },
-        {
-          tradeoff: "Focused detector classes instead of broad waste taxonomy",
-          reasoning:
-            "Training around can, paper, and bottle made the system more controllable and measurable, but limited real-world category coverage."
-        },
-        {
-          tradeoff: "LLM-generated language with deterministic fallback",
-          reasoning:
-            "The LLM improves nuance and phrasing, while fallback guarantees availability at lower expressiveness."
-        }
-      ],
-      impactDetail: [
-        "Built a full environmental perception-to-action pipeline instead of a standalone object detector",
-        "Integrated a custom YOLO waste model into live webcam and uploaded-clip workflows",
-        "Connected detections with CASTNET, weather, air-quality, and weather-alert context",
-        "Separated fast visual perception from slower advice generation so the camera remains responsive while recommendations update asynchronously",
-        "Implemented provider-backed advice with deterministic fallback and cache-aware routing",
-        "Created typed backend contracts that can support future perception sources such as browser inference, mobile capture, or geotagged field evidence"
-      ],
-      modelDetail:
-        "The current model path uses a YOLO checkpoint trained for three focused waste classes: can, paper, and bottle. The work included annotated dataset preparation, COCO-to-YOLO conversion, preprocessing safeguards, model training, and runtime integration into the live vision pipeline.",
-      backendDetail:
-        "The FastAPI backend exposes health, fixed context, scan-frame, sustainability advice, and latest-detection endpoints. Pydantic schemas define the contracts for detections, bounding boxes, environmental context, risk flags, and advice output. The backend loads CASTNET readings, augments them with weather and air-quality sources, derives semantic risk flags, and routes recommendation generation through a provider cascade.",
-      futureWork: [
-        "Replace the prototype event bridge with production-grade streaming",
-        "Expand the detector taxonomy to include wrappers, bags, bins, overflow, and illegal dumping",
-        "Add geotagged field capture and map-based aggregation for campus or municipal operations",
-        "Evolve from single-object recommendations into ranked cleanup or intervention workflows",
-        "Combine street-level detections with satellite, thermal, GIS, and demographic layers for environmental priority mapping"
-      ]
-    }
+      "artifacts": []
+    },
+    "evidenceRefs": [
+      "EV_BRUMAIRE_REPO_STATE_SNAPSHOT_20260812",
+      "EV_BRUMAIRE_STALE_PUBLIC_COPY",
+      "EV_BRUMAIRE_REMUX_TESTS_SOURCE",
+      "EV_BRUMAIRE_AUDIO_CAPABILITIES_SOURCE",
+      "EV_BRUMAIRE_PACKET_VERIFICATION_SOURCE",
+      "EV_BRUMAIRE_ERROR_MODEL_SOURCE"
+    ]
   },
   {
-    id: "cussien",
-    slug: "cussien",
-    title: "Cussien",
-    category: "Stateful planning",
-    hook:
-      "Recipe-to-cart execution model that separates planning intent, generated cart structure, and retailer-facing purchase output.",
-    problem:
-      "Most meal-planning tools collapse recipe storage, ingredient aggregation, and shopping execution into one interface, leaving users to reconcile duplicates, inconsistencies, and retailer-specific choices by hand.",
-    system:
-      "State-driven cart generation system that transforms saved recipes into structured, retailer-aware shopping outputs through explicit domain transitions.",
-    impact:
-      "Turned meal planning from ad-hoc list making into a persistent workflow with explicit state boundaries, deterministic cart generation, and a modular retailer-facing output layer.",
-    stack: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Prisma"],
-    displayStack: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Prisma"],
-    repoUrl: "https://github.com/postigodev/cussien",
-    detail: {
-      overview:
-        "Cussien is a planning and cart-generation system that turns saved recipes into structured shopping outputs. Instead of behaving like a static recipe app, it models planning as a persistent workflow with explicit intermediate states, allowing user preferences, recipe data, and downstream retailer logic to interact in a controlled way.",
-      problemDetail:
-        "Most recipe and grocery tools collapse several distinct problems into one interface: recipe storage, planning, ingredient normalization, aggregation, and shopping execution. That makes the system hard to extend and often leaves users manually resolving inconsistent recipe formats, duplicated ingredients, and purchase decisions.\n\nThe core challenge was to represent meal planning as an operational system rather than a collection of screens.",
-      constraints: [
-        "User-facing planning state had to remain persistent across sessions",
-        "Cart generation needed to remain deterministic and auditable even when AI-assisted transformations were introduced",
-        "Retailer integration had to stay modular rather than hard-coded into the planning model"
-      ],
-      architecture:
-        "The system is structured around explicit domain states and a modular backend.\n\n- Recipes act as reusable source objects\n- CartDraft captures editable planning intent\n- Cart represents a structured generated result\n- ShoppingCart serves as the retailer-facing output layer\n\nThe backend is built with NestJS, PostgreSQL, and Prisma. Authenticated users manage recipes, drafts, and cart resources while provider-aware logic handles downstream matching without collapsing the core planning model into retailer-specific behavior.",
-      architectureDiagram: `+----------------+
-|    Recipes     |
-|  saved base    |
-+-------+--------+
-        |
-        v
-+----------------+
-|   CartDraft    |
-| planning state |
-+-------+--------+
-        |
-        v
-+----------------+
-|      Cart      |
-| structured gen |
-+-------+--------+
-        |
-        v
-+----------------+
-|  ShoppingCart  |
-| retailer layer |
-+----------------+`,
-      keyDecisions: [
+    "id": "vidpeek",
+    "slug": "vidpeek",
+    "title": "VidPeek",
+    "category": "Media library and CLI",
+    "hook": "Typed FFmpeg/FFprobe workflows for frame extraction and scene-change sampling.",
+    "problem": "Typed FFmpeg/FFprobe workflows for frame extraction and scene-change sampling.",
+    "system": "Built a typed Node.js library/CLI around FFmpeg/FFprobe using spawn argument arrays, structured errors and isolated temp-file lifecycle.",
+    "impact": "Package-ready at the source snapshot; publication was not verified.",
+    "stack": [
+      "TypeScript",
+      "Node.js",
+      "FFmpeg",
+      "FFprobe",
+      "Zod"
+    ],
+    "repoUrl": "https://github.com/postigodev/vidpeek",
+    "featured": false,
+    "detail": {
+      "overview": "Package-ready at the source snapshot; publication was not verified.",
+      "sections": [
         {
-          decision: "Separated planning state from retailer-facing output",
-          reasoning:
-            "This prevents provider-specific logic from contaminating the core planning model and keeps the system extensible."
-        },
-        {
-          decision:
-            "Used explicit state transitions across Recipe -> CartDraft -> Cart -> ShoppingCart",
-          reasoning:
-            "The workflow becomes easier to reason about, persist, and evolve without mixing user intent with generated outputs."
-        },
-        {
-          decision:
-            "Kept aggregation, matching, and pricing logic deterministic",
-          reasoning:
-            "Cart generation remains inspectable and reliable even when AI is used for bounded transformations."
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Built a typed Node.js library/CLI around FFmpeg/FFprobe using spawn argument arrays, structured errors and isolated temp-file lifecycle.",
+            "Implemented scene-change sampling that ranks detected cuts by score/spacing and falls back to deterministic temporal coverage."
+          ]
         }
       ],
-      tradeoffs: [
+      "artifacts": []
+    },
+    "evidenceRefs": [
+      "EV_VIDPEEK_CI_34_TESTS_20260812",
+      "EV_VIDPEEK_PACKAGE_MANIFEST_100",
+      "EV_VIDPEEK_NO_RELEASE_SNAPSHOT_20260812",
+      "EV_VIDPEEK_SUBPROCESS_SOURCE",
+      "EV_VIDPEEK_SCENE_CHANGE_SOURCE"
+    ]
+  },
+  {
+    "id": "hilfer",
+    "slug": "hilfer",
+    "title": "Hilfer",
+    "category": "Automation worker",
+    "hook": "A run-once Python worker connecting Finnhub market data to Google Sheets.",
+    "problem": "A run-once Python worker connecting Finnhub market data to Google Sheets.",
+    "system": "Built a run-once Python worker that refreshes Google Sheets market data from Finnhub with per-symbol failure isolation.",
+    "impact": "Writes are bounded to Market_Data A:M; configured hosting does not establish an active scheduled deployment.",
+    "stack": [
+      "Python",
+      "Google Sheets API",
+      "Finnhub API",
+      "Railway"
+    ],
+    "repoUrl": "https://github.com/postigodev/hilfer",
+    "featured": false,
+    "detail": {
+      "overview": "Writes are bounded to Market_Data A:M; configured hosting does not establish an active scheduled deployment.",
+      "sections": [
         {
-          tradeoff: "More domain modeling upfront",
-          reasoning:
-            "The system is more complex than a simple recipe CRUD app, but gains stronger extensibility and consistency."
-        },
-        {
-          tradeoff: "Modular retailer support instead of deep provider coupling",
-          reasoning:
-            "This slows short-term provider-specific optimization, but avoids overfitting the architecture to one retailer."
+          "title": "Engineering contributions",
+          "paragraphs": [
+            "Built a run-once Python worker that refreshes Google Sheets market data from Finnhub with per-symbol failure isolation.",
+            "Constrains generated spreadsheet mutation to the Market_Data A:M output range."
+          ]
         }
       ],
-      impactDetail: [
-        "Replaced ad-hoc recipe planning with a persistent, state-driven workflow",
-        "Enabled draft and cart workflows with real authenticated user state",
-        "Created a foundation for provider-aware cart generation without collapsing the product into a static shopping list tool"
-      ],
-      futureWork: [
-        "Expand provider integrations beyond the current matching layer",
-        "Strengthen cart-generation observability and validation flows",
-        "Refine AI-assisted recipe transformation while keeping downstream execution deterministic"
-      ]
-    }
+      "artifacts": []
+    },
+    "evidenceRefs": [
+      "EV_HILFER_RAILPACK_CONFIG",
+      "EV_HILFER_DEPLOYMENT_STATUS_SNAPSHOT_20260812",
+      "EV_HILFER_WORKER_SOURCE",
+      "EV_HILFER_BOUNDED_WRITE_SOURCE"
+    ]
   }
 ];
+
+export type System = typeof systems[number];
