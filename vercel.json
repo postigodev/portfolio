@@ -2,11 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/knox",
-      "destination": "https://www.knox.edu/news/knox-computer-and-data-science-students-shine-in-hacking-coding-and-data-competitions",
-      "permanent": false
-    },
-    {
       "source": "/github",
       "destination": "https://github.com/postigodev",
       "permanent": false
@@ -17,7 +12,11 @@
       "permanent": false
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
+  "rewrites": [
+    { "source": "/knox", "destination": "/knox/index.html" },
+    { "source": "/knox/", "destination": "/knox/index.html" },
+    { "source": "/(.*)", "destination": "/" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
